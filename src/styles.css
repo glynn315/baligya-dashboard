@@ -1,3 +1,28 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+
+.maincontent{
+    height: 100vh;
+    width: 100%;
+    padding: 15px;
+    padding-top: 20px;
+    /* background: #aaffca; */
+}
+.navigation ul li{
+    padding: 20px;
+    cursor: pointer;
+    list-style: none;
+}
+.navigation ul li:hover{
+    background-color: #aaffca;
+    transition: .5s;
+    border-top-left-radius: 15px;
+    border-bottom-left-radius: 15px;
+}
+.navigation .link-type{
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+    gap: 10px;
+}
