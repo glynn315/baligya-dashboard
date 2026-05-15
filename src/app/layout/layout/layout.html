@@ -1,9 +1,33 @@
-<div class="flex flex-row ">
-    <app-navigation class="w-[17%]">
-    
-    </app-navigation>
-    
-    <div class="main w-full rounded-tl-4xl! rounded-bl-4xl! bg-[#aaffca]">
-        <router-outlet></router-outlet>
+<div class="app-shell">
+    <app-navigation class="sidebar-card"></app-navigation>
+
+    <div class="main-area">
+        <header class="topbar-card">
+            <div class="topbar-search">
+                <svg lucideSearch></svg>
+                <input type="text" placeholder="Search task" />
+                <span class="kbd">⌘ F</span>
+            </div>
+
+            <div class="topbar-actions">
+                <button class="icon-btn" aria-label="Messages">
+                    <svg lucideMail></svg>
+                </button>
+                <button class="icon-btn" aria-label="Notifications">
+                    <svg lucideBell></svg>
+                </button>
+                <div class="user-chip">
+                    <div class="avatar"></div>
+                    <div class="user-meta">
+                        <div class="user-name">Admin User</div>
+                        <div class="user-email">admin@baligya.com</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="content-card">
+            <router-outlet></router-outlet>
+        </div>
     </div>
 </div>

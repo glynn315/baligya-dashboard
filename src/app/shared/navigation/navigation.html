@@ -1,19 +1,40 @@
-<div class="w-full pt-5! navigation flex flex-col items-center">
-    <img src="/primarylogo.png" alt="Baligya logo" class="w-[80%]" />
-    <div class="mt-3 w-full pl-2">
+<aside class="navigation">
+    <div class="brand">
+        <img src="/primarylogo.png" alt="Baligya logo" class="brand-logo" />
+    </div>
+
+    <div class="nav-section">
+        <span class="nav-section-label">MENU</span>
         <ul>
-            <li class="link-type" routerLink="/dashboard">
-               <svg lucideLayoutDashboard></svg>
-               Dashboard
+            <li class="link-type" routerLink="/dashboard" routerLinkActive="active">
+                <svg lucideLayoutDashboard></svg>
+                <span>Dashboard</span>
             </li>
-            <li class="link-type" routerLink="/tenants">
+            <li class="link-type" routerLink="/tenants" routerLinkActive="active">
                 <svg lucideStore></svg>
-                Tenants
+                <span>Tenants</span>
             </li>
-            <li class="link-type" routerLink="/sales">
+            <li class="link-type" routerLink="/invoices" routerLinkActive="active">
                 <svg lucideBanknote></svg>
-                Sales
+                <span>Invoices</span>
             </li>
         </ul>
     </div>
-</div>
+
+    <div class="nav-section nav-section-bottom">
+        <ul>
+            <li class="link-type">
+                <svg lucideSettings></svg>
+                <span>Settings</span>
+            </li>
+            <li class="link-type">
+                <svg lucideCircleHelp></svg>
+                <span>Help</span>
+            </li>
+            <li class="link-type">
+                <svg lucideLogOut></svg>
+                <span>Logout</span>
+            </li>
+        </ul>
+    </div>
+</aside>

@@ -1,3 +1,148 @@
 <div class="maincontent">
-    Dashboard Page
+    <header class="page-header">
+        <div>
+            <h1>Dashboard</h1>
+            <p class="subtitle">Live overview of tenants, subscriptions, and billing across the Baligya POS network.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <button class="btn-secondary" (click)="load()" [disabled]="loading()">
+                {{ loading() ? 'Loading…' : 'Refresh' }}
+            </button>
+        </div>
+    </header>
+
+    @if (error()) {
+        <div class="alert-error">{{ error() }}</div>
+    }
+
+    <!-- KPI cards -->
+    <section class="kpi-grid">
+        @for (kpi of kpis(); track kpi.label) {
+            <div class="kpi-card" [class.kpi-emerald]="kpi.variant === 'emerald'">
+                <div class="kpi-label">{{ kpi.label }}</div>
+                <div class="kpi-value">{{ loading() ? '—' : kpi.value }}</div>
+                <div class="kpi-hint">{{ kpi.hint }}</div>
+            </div>
+        }
+    </section>
+
+    <!-- Pending invoices + Plan distribution -->
+    <section class="row-2">
+        <div class="panel">
+            <div class="panel-head">
+                <div>
+                    <h3>Pending Invoices</h3>
+                    <p class="panel-sub">Verify GCash payments from tenants</p>
+                </div>
+            </div>
+            <div class="panel-body">
+                @if (loading()) {
+                    <p class="muted">Loading…</p>
+                } @else if (pendingInvoices().length === 0) {
+                    <p class="muted">No invoices awaiting verification.</p>
+                } @else {
+                    <ul class="list">
+                        @for (inv of pendingInvoices(); track inv.id) {
+                            <li class="list-item">
+                                <div class="list-main">
+                                    <div class="list-title">{{ inv.invoice_number }}</div>
+                                    <div class="list-sub">
+                                        {{ inv.subscription_plan?.display_name ?? 'Plan' }}
+                                        · {{ formatPeso(inv.amount) }}
+                                        · ref {{ inv.reference_number ?? '—' }}
+                                    </div>
+                                </div>
+                                <div class="list-actions">
+                                    <span class="badge" [attr.data-status]="inv.status">{{ inv.status }}</span>
+                                    <button class="btn-mini btn-mini-primary"
+                                            (click)="verifyInvoice(inv)"
+                                            [disabled]="busyInvoiceId() === inv.id">
+                                        Verify
+                                    </button>
+                                    <button class="btn-mini btn-mini-ghost"
+                                            (click)="rejectInvoice(inv)"
+                                            [disabled]="busyInvoiceId() === inv.id">
+                                        Reject
+                                    </button>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <div>
+                    <h3>Plan Distribution</h3>
+                    <p class="panel-sub">How tenants are spread across plans</p>
+                </div>
+            </div>
+            <div class="panel-body">
+                @if (loading()) {
+                    <p class="muted">Loading…</p>
+                } @else if (planDistribution().length === 0) {
+                    <p class="muted">No plans configured yet.</p>
+                } @else {
+                    <ul class="plan-list">
+                        @for (row of planDistribution(); track row.plan.id) {
+                            <li class="plan-row">
+                                <div class="plan-row-head">
+                                    <span class="plan-name">{{ row.plan.display_name }}</span>
+                                    <span class="plan-count">{{ row.count }} · {{ row.percent }}%</span>
+                                </div>
+                                <div class="plan-bar">
+                                    <div class="plan-bar-fill" [style.width.%]="row.percent"></div>
+                                </div>
+                                <div class="plan-meta">
+                                    {{ formatPeso(row.plan.price) }} / {{ row.plan.billing_cycle }}
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Recent tenants -->
+    <section class="panel">
+        <div class="panel-head">
+            <div>
+                <h3>Recent Tenants</h3>
+                <p class="panel-sub">Latest businesses to register</p>
+            </div>
+        </div>
+        <div class="panel-body">
+            @if (loading()) {
+                <p class="muted">Loading…</p>
+            } @else if (recentTenants().length === 0) {
+                <p class="muted">No tenants yet.</p>
+            } @else {
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Tenant</th>
+                            <th>Email</th>
+                            <th>Plan</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (t of recentTenants(); track t.id) {
+                            <tr>
+                                <td class="cell-strong">{{ t.name }}</td>
+                                <td>{{ t.email }}</td>
+                                <td>{{ t.subscription_plan?.display_name ?? '—' }}</td>
+                                <td><span class="badge" [attr.data-status]="t.status">{{ t.status }}</span></td>
+                                <td>{{ formatDate(t.created_at) }}</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </section>
 </div>

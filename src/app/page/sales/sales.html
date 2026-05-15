@@ -1,3 +1,105 @@
 <div class="maincontent">
-    Sales Page
+    <header class="page-header">
+        <div>
+            <h1>Invoices</h1>
+            <p class="subtitle">Subscription billing across all tenants — verify GCash payments and track revenue.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <button class="btn-secondary" (click)="load()" [disabled]="loading()">
+                {{ loading() ? 'Loading…' : 'Refresh' }}
+            </button>
+        </div>
+    </header>
+
+    @if (error()) {
+        <div class="alert-error">{{ error() }}</div>
+    }
+
+    <!-- Quick totals -->
+    <section class="kpi-grid kpi-grid-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Invoices</div>
+            <div class="kpi-value">{{ loading() ? '—' : totals().count }}</div>
+            <div class="kpi-hint">In current filter</div>
+        </div>
+        <div class="kpi-card kpi-emerald">
+            <div class="kpi-label">Paid</div>
+            <div class="kpi-value">{{ loading() ? '—' : formatPeso(totals().paid) }}</div>
+            <div class="kpi-hint">Total collected</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Awaiting Payment</div>
+            <div class="kpi-value">{{ loading() ? '—' : formatPeso(totals().pending) }}</div>
+            <div class="kpi-hint">Pending + Submitted</div>
+        </div>
+    </section>
+
+    <div class="filter-row">
+        <select class="filter-select"
+                [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+            <option value="">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="submitted">Submitted</option>
+            <option value="paid">Paid</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="expired">Expired</option>
+        </select>
+        <span class="filter-count">{{ filtered().length }} of {{ invoices().length }}</span>
+    </div>
+
+    <div class="panel">
+        <div class="panel-body">
+            @if (loading()) {
+                <p class="muted">Loading invoices…</p>
+            } @else if (filtered().length === 0) {
+                <p class="muted">No invoices match the current filter.</p>
+            } @else {
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Invoice #</th>
+                            <th>Plan</th>
+                            <th>Amount</th>
+                            <th>Reference</th>
+                            <th>Status</th>
+                            <th>Due</th>
+                            <th>Paid</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (inv of filtered(); track inv.id) {
+                            <tr>
+                                <td class="cell-strong">{{ inv.invoice_number }}</td>
+                                <td>{{ inv.subscription_plan?.display_name ?? '—' }}</td>
+                                <td>{{ formatPeso(inv.amount) }}</td>
+                                <td><code class="ref-code">{{ inv.reference_number ?? '—' }}</code></td>
+                                <td><span class="badge" [attr.data-status]="inv.status">{{ inv.status }}</span></td>
+                                <td>{{ formatDate(inv.due_at) }}</td>
+                                <td>{{ formatDate(inv.paid_at) }}</td>
+                                <td class="text-right">
+                                    @if (inv.status === 'pending' || inv.status === 'submitted') {
+                                        <div class="row-actions">
+                                            <button class="btn-mini btn-mini-primary"
+                                                    (click)="verify(inv)"
+                                                    [disabled]="busyId() === inv.id">
+                                                Verify
+                                            </button>
+                                            <button class="btn-mini btn-mini-ghost"
+                                                    (click)="reject(inv)"
+                                                    [disabled]="busyId() === inv.id">
+                                                Reject
+                                            </button>
+                                        </div>
+                                    } @else {
+                                        <span class="muted-inline">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
 </div>
