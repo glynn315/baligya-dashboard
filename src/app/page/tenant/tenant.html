@@ -44,6 +44,7 @@
                             <th>Plan</th>
                             <th>Status</th>
                             <th>Subscription</th>
+                            <th>Modules</th>
                             <th>Joined</th>
                             <th class="text-right">Actions</th>
                         </tr>
@@ -65,16 +66,26 @@
                                             }
                                         </select>
                                     } @else {
-                                        {{ t.subscription_plan?.display_name ?? '—' }}
+                                        {{ planName(t) }}
                                     }
                                 </td>
                                 <td><span class="badge" [attr.data-status]="t.status">{{ t.status }}</span></td>
                                 <td>
                                     @if (t.has_active_subscription) {
-                                        <span class="muted-inline">until {{ formatDate(t.subscription_ends_at) }}</span>
+                                        <span class="badge" data-status="verified">Active</span>
+                                        <div class="muted-inline">until {{ formatDate(t.subscription_ends_at) }}</div>
                                     } @else {
-                                        <span class="muted-inline">—</span>
+                                        <span class="muted-inline">No active plan</span>
                                     }
+                                </td>
+                                <td>
+                                    <div class="chip-row">
+                                        @for (m of t.modules; track m) {
+                                            <span class="chip">{{ moduleLabel(m) }}</span>
+                                        } @empty {
+                                            <span class="muted-inline">—</span>
+                                        }
+                                    </div>
                                 </td>
                                 <td>{{ formatDate(t.created_at) }}</td>
                                 <td class="text-right">
@@ -86,6 +97,9 @@
                                                 Verify
                                             </button>
                                         }
+                                        <button class="btn-mini btn-mini-ghost" (click)="openModules(t)">
+                                            Modules
+                                        </button>
                                         @if (t.status !== 'suspended') {
                                             <button class="btn-mini btn-mini-ghost"
                                                     (click)="suspend(t)"
@@ -103,3 +117,44 @@
         </div>
     </div>
 </div>
+
+@if (editingModulesFor(); as t) {
+    <div class="modal-backdrop" (click)="closeModules()">
+        <div class="modal-card modal-sm" (click)="$event.stopPropagation()">
+            <div class="modal-head">
+                <h3>Modules — {{ t.name }}</h3>
+                <button class="icon-btn" (click)="closeModules()" aria-label="Close">✕</button>
+            </div>
+
+            <div class="modal-body">
+                @if (activeModules().length === 0) {
+                    <p class="muted">No active modules in the registry. Create one on the Modules page first.</p>
+                } @else {
+                    <div class="check-list">
+                        @for (m of activeModules(); track m.module_id) {
+                            <label class="check-row">
+                                <input type="checkbox"
+                                       [checked]="isModuleChecked(m.name)"
+                                       (change)="toggleModule(m.name, $any($event.target).checked)" />
+                                <span class="check-main">
+                                    <span class="check-title">{{ m.display_name }}</span>
+                                    @if (m.description) {
+                                        <span class="check-sub">{{ m.description }}</span>
+                                    }
+                                </span>
+                            </label>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="modal-foot">
+                <button class="btn-secondary" (click)="closeModules()" [disabled]="savingModules()">Cancel</button>
+                <button class="btn-primary" (click)="saveModules()"
+                        [disabled]="savingModules() || activeModules().length === 0">
+                    {{ savingModules() ? 'Saving…' : 'Save modules' }}
+                </button>
+            </div>
+        </div>
+    </div>
+}

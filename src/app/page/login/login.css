@@ -1,0 +1,93 @@
+.login-shell {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(135deg, var(--color-emerald-50) 0%, var(--color-canvas) 60%);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 400px;
+    background-color: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+    padding: 36px 32px;
+}
+
+.login-brand {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+
+.login-head {
+    text-align: center;
+    margin-bottom: 24px;
+}
+.login-head h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--color-text);
+    letter-spacing: -0.02em;
+}
+.login-head .subtitle {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--color-text-muted);
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.field-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text);
+}
+.field .filter-input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.password-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.password-wrap .filter-input {
+    flex: 1;
+    padding-right: 64px;
+}
+.password-toggle {
+    position: absolute;
+    right: 8px;
+    border: none;
+    background: transparent;
+    color: var(--color-emerald-dark);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 6px 8px;
+}
+
+.login-submit {
+    justify-content: center;
+    width: 100%;
+    padding: 11px 16px;
+    font-size: 15px;
+    margin-top: 4px;
+}
+.login-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

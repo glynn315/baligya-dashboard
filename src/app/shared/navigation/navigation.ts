@@ -1,13 +1,16 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   LucideStore,
   LucideLayoutDashboard,
   LucideBanknote,
-  LucideSettings,
+  LucideCreditCard,
+  LucideLayers,
   LucideCircleHelp,
   LucideLogOut,
 } from '@lucide/angular';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+
+import { AuthService } from '../../Services/auth';
 
 @Component({
   selector: 'app-navigation',
@@ -15,7 +18,8 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
     LucideStore,
     LucideLayoutDashboard,
     LucideBanknote,
-    LucideSettings,
+    LucideCreditCard,
+    LucideLayers,
     LucideCircleHelp,
     LucideLogOut,
     RouterLink,
@@ -24,4 +28,10 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   templateUrl: './navigation.html',
   styleUrl: './navigation.css',
 })
-export class Navigation {}
+export class Navigation {
+  private auth = inject(AuthService);
+
+  logout(): void {
+    this.auth.logout();
+  }
+}

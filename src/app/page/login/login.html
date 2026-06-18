@@ -1,0 +1,42 @@
+<div class="login-shell">
+    <div class="login-card">
+        <div class="login-brand">
+            <img src="/primarylogo.png" alt="Baligya logo" class="brand-logo" />
+        </div>
+
+        <div class="login-head">
+            <h1>Admin Console</h1>
+            <p class="subtitle">Sign in to manage tenants, plans, and billing.</p>
+        </div>
+
+        @if (error()) {
+            <div class="alert-error">{{ error() }}</div>
+        }
+
+        <form class="login-form" (ngSubmit)="submit()">
+            <label class="field">
+                <span class="field-label">Email</span>
+                <input type="email" class="filter-input" autocomplete="username"
+                       placeholder="admin@baligya.com"
+                       [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" />
+            </label>
+
+            <label class="field">
+                <span class="field-label">Password</span>
+                <div class="password-wrap">
+                    <input [type]="showPassword() ? 'text' : 'password'" class="filter-input"
+                           autocomplete="current-password" placeholder="••••••••"
+                           [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" />
+                    <button type="button" class="password-toggle"
+                            (click)="showPassword.set(!showPassword())">
+                        {{ showPassword() ? 'Hide' : 'Show' }}
+                    </button>
+                </div>
+            </label>
+
+            <button type="submit" class="btn-primary login-submit" [disabled]="submitting()">
+                {{ submitting() ? 'Signing in…' : 'Sign in' }}
+            </button>
+        </form>
+    </div>
+</div>

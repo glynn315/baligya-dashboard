@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 
 import { AdminApi } from '../../Services/admin-api';
 import {
+  Module,
   SubscriptionPlan,
   Tenant as TenantModel,
   TenantStatus,
@@ -23,10 +24,18 @@ export class Tenant implements OnInit {
 
   readonly tenants = signal<TenantModel[]>([]);
   readonly plans = signal<SubscriptionPlan[]>([]);
+  readonly modules = signal<Module[]>([]);
 
   readonly search = signal('');
   readonly statusFilter = signal<TenantStatus | ''>('');
   readonly busyId = signal<number | null>(null);
+
+  // Per-tenant module editor
+  readonly editingModulesFor = signal<TenantModel | null>(null);
+  readonly moduleDraft = signal<string[]>([]);
+  readonly savingModules = signal(false);
+
+  readonly activeModules = computed(() => this.modules().filter((m) => m.is_active));
 
   readonly filtered = computed(() => {
     const term = this.search().trim().toLowerCase();
@@ -56,6 +65,15 @@ export class Tenant implements OnInit {
       },
     });
     this.api.listPlans().subscribe({ next: (p) => this.plans.set(p) });
+    this.api.listModules().subscribe({ next: (m) => this.modules.set(m) });
+  }
+
+  planName(t: TenantModel): string {
+    return t.subscription_plan?.display_name ?? '—';
+  }
+
+  moduleLabel(name: string): string {
+    return this.modules().find((m) => m.name === name)?.display_name ?? name;
   }
 
   verify(t: TenantModel): void {
@@ -86,6 +104,45 @@ export class Tenant implements OnInit {
     });
   }
 
+  // ─── Module editor ──────────────────────────────────────────────────────────
+
+  openModules(t: TenantModel): void {
+    this.moduleDraft.set([...(t.modules ?? [])]);
+    this.editingModulesFor.set(t);
+  }
+
+  closeModules(): void {
+    if (this.savingModules()) return;
+    this.editingModulesFor.set(null);
+  }
+
+  isModuleChecked(name: string): boolean {
+    return this.moduleDraft().includes(name);
+  }
+
+  toggleModule(name: string, checked: boolean): void {
+    this.moduleDraft.update((list) =>
+      checked ? [...new Set([...list, name])] : list.filter((n) => n !== name),
+    );
+  }
+
+  saveModules(): void {
+    const t = this.editingModulesFor();
+    if (!t) return;
+    this.savingModules.set(true);
+    this.api.updateTenantModules(t.id, this.moduleDraft()).subscribe({
+      next: (updated) => {
+        this.applyUpdate(updated);
+        this.savingModules.set(false);
+        this.editingModulesFor.set(null);
+      },
+      error: (err) => {
+        alert(this.readError(err));
+        this.savingModules.set(false);
+      },
+    });
+  }
+
   private applyUpdate(updated: TenantModel): void {
     this.tenants.update((list) => list.map((x) => (x.id === updated.id ? updated : x)));
     this.busyId.set(null);
@@ -98,9 +155,9 @@ export class Tenant implements OnInit {
 
   private readError(err: any): string {
     if (err?.error?.message) return err.error.message;
-    if (err?.status === 401) return 'Unauthorized — paste your admin token.';
-    if (err?.status === 403) return 'Forbidden — token is not an admin.';
-    if (err?.status === 0) return 'Cannot reach API at localhost:8000.';
+    if (err?.status === 401) return 'Session expired — please sign in again.';
+    if (err?.status === 403) return 'Forbidden — admin access required.';
+    if (err?.status === 0) return 'Cannot reach the API at localhost:8000.';
     return err?.message ?? 'Request failed';
   }
 }

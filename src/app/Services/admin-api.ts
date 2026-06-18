@@ -5,12 +5,17 @@ import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment.development';
 import {
   ApiSuccess,
+  CreateModulePayload,
+  CreatePlanPayload,
   Invoice,
   InvoiceStatus,
+  Module,
   PaginationMeta,
   SubscriptionPlan,
   Tenant,
   TenantStatus,
+  UpdateModulePayload,
+  UpdatePlanPayload,
 } from './admin-api.types';
 
 export interface Paginated<T> {
@@ -69,12 +74,56 @@ export class AdminApi {
       .pipe(map((r) => r.data));
   }
 
+  /** Replace the enabled-modules list for a tenant (PUT /admin/tenants/{id}/modules). */
+  updateTenantModules(id: number, modules: string[]): Observable<Tenant> {
+    return this.http
+      .put<ApiSuccess<Tenant>>(`${this.base}/admin/tenants/${id}/modules`, { modules })
+      .pipe(map((r) => r.data));
+  }
+
   // ─── Plans ──────────────────────────────────────────────────────────────────
 
   listPlans(): Observable<SubscriptionPlan[]> {
     return this.http
       .get<ApiSuccess<SubscriptionPlan[]>>(`${this.base}/admin/plans`)
       .pipe(map((r) => r.data));
+  }
+
+  createPlan(payload: CreatePlanPayload): Observable<SubscriptionPlan> {
+    return this.http
+      .post<ApiSuccess<SubscriptionPlan>>(`${this.base}/admin/plans`, payload)
+      .pipe(map((r) => r.data));
+  }
+
+  updatePlan(id: number, payload: UpdatePlanPayload): Observable<SubscriptionPlan> {
+    return this.http
+      .put<ApiSuccess<SubscriptionPlan>>(`${this.base}/admin/plans/${id}`, payload)
+      .pipe(map((r) => r.data));
+  }
+
+  // ─── Modules (global registry) ────────────────────────────────────────────────
+
+  listModules(): Observable<Module[]> {
+    return this.http
+      .get<ApiSuccess<Module[]>>(`${this.base}/admin/modules`)
+      .pipe(map((r) => r.data));
+  }
+
+  createModule(payload: CreateModulePayload): Observable<Module> {
+    return this.http
+      .post<ApiSuccess<Module>>(`${this.base}/admin/modules`, payload)
+      .pipe(map((r) => r.data));
+  }
+
+  updateModule(id: number, payload: UpdateModulePayload): Observable<Module> {
+    return this.http
+      .put<ApiSuccess<Module>>(`${this.base}/admin/modules/${id}`, payload)
+      .pipe(map((r) => r.data));
+  }
+
+  deleteModule(id: number, detachTenants = false): Observable<void> {
+    const url = `${this.base}/admin/modules/${id}${detachTenants ? '?detach_tenants=1' : ''}`;
+    return this.http.delete<ApiSuccess<null>>(url).pipe(map(() => void 0));
   }
 
   // ─── Invoices ───────────────────────────────────────────────────────────────

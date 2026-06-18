@@ -88,9 +88,9 @@ export class Sales implements OnInit {
 
   private readError(err: any): string {
     if (err?.error?.message) return err.error.message;
-    if (err?.status === 401) return 'Unauthorized — paste your admin token.';
-    if (err?.status === 403) return 'Forbidden — token is not an admin.';
-    if (err?.status === 0) return 'Cannot reach API at localhost:8000.';
+    if (err?.status === 401) return 'Session expired — please sign in again.';
+    if (err?.status === 403) return 'Forbidden — admin access required.';
+    if (err?.status === 0) return 'Cannot reach the API.';
     return err?.message ?? 'Request failed';
   }
 }

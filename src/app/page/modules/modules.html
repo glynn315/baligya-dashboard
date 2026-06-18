@@ -1,0 +1,130 @@
+<div class="maincontent">
+    <header class="page-header">
+        <div>
+            <h1>Modules</h1>
+            <p class="subtitle">Manage the feature modules tenants can enable (e.g. POS, Eatery).</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <button class="btn-secondary" (click)="load()" [disabled]="loading()">
+                {{ loading() ? 'Loading…' : 'Refresh' }}
+            </button>
+            <button class="btn-primary" (click)="openCreate()">+ New module</button>
+        </div>
+    </header>
+
+    @if (error()) {
+        <div class="alert-error">{{ error() }}</div>
+    }
+
+    <div class="panel">
+        <div class="panel-body">
+            @if (loading()) {
+                <p class="muted">Loading modules…</p>
+            } @else if (modules().length === 0) {
+                <p class="muted">No modules registered yet.</p>
+            } @else {
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Module</th>
+                            <th>Slug</th>
+                            <th>Description</th>
+                            <th>Order</th>
+                            <th>Status</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (m of modules(); track m.module_id) {
+                            <tr>
+                                <td class="cell-strong">{{ m.display_name }}</td>
+                                <td><span class="ref-code">{{ m.name }}</span></td>
+                                <td>{{ m.description || '—' }}</td>
+                                <td>{{ m.sort_order }}</td>
+                                <td>
+                                    <span class="badge" [attr.data-status]="m.is_active ? 'verified' : 'suspended'">
+                                        {{ m.is_active ? 'active' : 'inactive' }}
+                                    </span>
+                                </td>
+                                <td class="text-right">
+                                    <div class="row-actions">
+                                        <button class="btn-mini btn-mini-ghost" (click)="openEdit(m)">Edit</button>
+                                        <button class="btn-mini btn-mini-ghost"
+                                                (click)="toggleActive(m)"
+                                                [disabled]="busyId() === m.module_id">
+                                            {{ m.is_active ? 'Deactivate' : 'Activate' }}
+                                        </button>
+                                        <button class="btn-mini btn-mini-danger"
+                                                (click)="remove(m)"
+                                                [disabled]="busyId() === m.module_id">
+                                            Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>
+
+@if (editing() !== null) {
+    <div class="modal-backdrop" (click)="close()">
+        <div class="modal-card" (click)="$event.stopPropagation()">
+            <div class="modal-head">
+                <h3>{{ isCreating() ? 'New module' : 'Edit module' }}</h3>
+                <button class="icon-btn" (click)="close()" aria-label="Close">✕</button>
+            </div>
+
+            <div class="modal-body">
+                @if (formError()) {
+                    <div class="alert-error">{{ formError() }}</div>
+                }
+
+                <div class="form-grid">
+                    @if (isCreating()) {
+                        <label class="field">
+                            <span class="field-label">Slug (unique, lowercase)</span>
+                            <input class="filter-input" placeholder="e.g. eatery"
+                                   [ngModel]="form().name" (ngModelChange)="patch('name', $event)" />
+                        </label>
+                    }
+                    <label class="field">
+                        <span class="field-label">Display name</span>
+                        <input class="filter-input" placeholder="e.g. Eatery"
+                               [ngModel]="form().display_name" (ngModelChange)="patch('display_name', $event)" />
+                    </label>
+                    <label class="field">
+                        <span class="field-label">Icon (optional)</span>
+                        <input class="filter-input" placeholder="e.g. utensils"
+                               [ngModel]="form().icon" (ngModelChange)="patch('icon', $event)" />
+                    </label>
+                    <label class="field">
+                        <span class="field-label">Sort order</span>
+                        <input type="number" min="0" class="filter-input"
+                               [ngModel]="form().sort_order" (ngModelChange)="patch('sort_order', $event)" />
+                    </label>
+                    <label class="field field-full">
+                        <span class="field-label">Description (optional)</span>
+                        <textarea class="filter-input" rows="3" placeholder="What this module adds…"
+                                  [ngModel]="form().description" (ngModelChange)="patch('description', $event)"></textarea>
+                    </label>
+                    <label class="field field-checkbox">
+                        <input type="checkbox"
+                               [ngModel]="form().is_active" (ngModelChange)="patch('is_active', $event)" />
+                        <span class="field-label">Active (assignable to tenants)</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="modal-foot">
+                <button class="btn-secondary" (click)="close()" [disabled]="saving()">Cancel</button>
+                <button class="btn-primary" (click)="save()" [disabled]="saving()">
+                    {{ saving() ? 'Saving…' : (isCreating() ? 'Create module' : 'Save changes') }}
+                </button>
+            </div>
+        </div>
+    </div>
+}

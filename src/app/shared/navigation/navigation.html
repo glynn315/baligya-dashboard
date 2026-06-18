@@ -14,6 +14,14 @@
                 <svg lucideStore></svg>
                 <span>Tenants</span>
             </li>
+            <li class="link-type" routerLink="/plans" routerLinkActive="active">
+                <svg lucideCreditCard></svg>
+                <span>Plans</span>
+            </li>
+            <li class="link-type" routerLink="/modules" routerLinkActive="active">
+                <svg lucideLayers></svg>
+                <span>Modules</span>
+            </li>
             <li class="link-type" routerLink="/invoices" routerLinkActive="active">
                 <svg lucideBanknote></svg>
                 <span>Invoices</span>
@@ -24,14 +32,10 @@
     <div class="nav-section nav-section-bottom">
         <ul>
             <li class="link-type">
-                <svg lucideSettings></svg>
-                <span>Settings</span>
-            </li>
-            <li class="link-type">
                 <svg lucideCircleHelp></svg>
                 <span>Help</span>
             </li>
-            <li class="link-type">
+            <li class="link-type" (click)="logout()">
                 <svg lucideLogOut></svg>
                 <span>Logout</span>
             </li>
